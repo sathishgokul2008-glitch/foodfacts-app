@@ -1,31 +1,23 @@
-import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { Container, Grid, Typography } from "@mui/material";
+import FoodCard from "../components/FoodCard";
 
-function SavedPage({ saved, dispatch }) {
-  const navigate = useNavigate();
-
-  if (saved.length === 0) return <p>No saved items</p>;
+export default function SavedPage() {
+  const savedItems = useSelector((state) => state.saved.items);
 
   return (
-    <div>
-      {saved.map((item) => (
-        <div key={item.code}>
-          <h3>{item.product_name}</h3>
+    <Container>
+      <Typography variant="h4" sx={{ my: 2 }}>
+        Saved Items
+      </Typography>
 
-          <button onClick={() => navigate(`/product/${item.code}`)}>
-            View
-          </button>
-
-          <button
-            onClick={() =>
-              dispatch({ type: "REMOVE", code: item.code })
-            }
-          >
-            Remove
-          </button>
-        </div>
-      ))}
-    </div>
+      <Grid container spacing={2}>
+        {savedItems.map((food) => (
+          <Grid item xs={12} sm={6} md={4} key={food.foodId}>
+            <FoodCard food={food} />
+          </Grid>
+        ))}
+      </Grid>
+    </Container>
   );
 }
-
-export default SavedPage;

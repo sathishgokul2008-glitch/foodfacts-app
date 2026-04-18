@@ -1,17 +1,31 @@
+import {
+  Card,
+  CardContent,
+  CardMedia,
+  Typography,
+  Chip,
+  CardActionArea,
+} from "@mui/material";
 import { useNavigate } from "react-router-dom";
 
-function FoodCard({ product }) {
+export default function FoodCard({ food }) {
   const navigate = useNavigate();
 
   return (
-    <div
-      className="food-card"
-      onClick={() => navigate(`/product/${product.code}`)}
-    >
-      <h3>{product.product_name}</h3>
-      <p>{product.brands}</p>
-    </div>
+    <Card>
+      <CardActionArea onClick={() => navigate(`/food/${food.foodId}`)}>
+        <CardMedia
+          component="img"
+          height="140"
+          image={food.image}
+          alt={food.label}
+        />
+
+        <CardContent>
+          <Typography variant="h6">{food.label}</Typography>
+          <Chip label={`${food.calories} kcal`} color="primary" />
+        </CardContent>
+      </CardActionArea>
+    </Card>
   );
 }
-
-export default FoodCard;

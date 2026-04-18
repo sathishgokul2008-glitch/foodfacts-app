@@ -1,62 +1,55 @@
+import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import axios from "axios";
+import {
+  Container,
+  Typography,
+  Button,
+  Paper,
+} from "@mui/material";
 
-function DetailPage({ saved, dispatch }) {
-  const { barcode } = useParams();
-  const navigate = useNavigate();
+import { useDispatch, useSelector } from "react-redux";
+import { addItem, removeItem } from "../store/savedSlice";
 
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
+export default function DetailPage() {
+  const { id } = useParams();
+  const [food, setFood] = useState(null);
 
-  const isSaved = saved.find((p) => p.code === barcode);
+  const dispatch = useDispatch();
+  const savedItems = useSelector((state) => state.saved.items);
+
+  const isSaved = savedItems.some((item) => item.foodId === id);
 
   useEffect(() => {
-    let cancelled = false;
-
-    const fetchData = async () => {
-      try {
-        const res = await axios.get(
-          `https://world.openfoodfacts.org/api/v0/product/${barcode}.json`
-        );
-
-        if (!cancelled) {
-          setProduct(res.data.product);
-          setLoading(false);
-        }
-      } catch (err) {
-        setLoading(false);
-      }
+    const fetchFood = async () => {
+      const res = await fetch(
+        `https://api.edamam.com/api/food-database/v2/parser?ingr=${id}`
+      );
+      const data = await res.json();
+      setFood(data);
     };
 
-    fetchData();
+    fetchFood();
+  }, [id]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [barcode]);
-
-  if (loading) return <p>Loading...</p>;
+  if (!food) return <p>Loading...</p>;
 
   return (
-    <div>
-      <button onClick={() => navigate(-1)}>Back</button>
+    <Container>
+      <Paper sx={{ p: 3, mt: 2 }}>
+        <Typography variant="h4">{id}</Typography>
 
-      <h2>{product.product_name}</h2>
-
-      <button
-        onClick={() =>
-          dispatch({
-            type: isSaved ? "REMOVE" : "ADD",
-            product,
-            code: barcode,
-          })
-        }
-      >
-        {isSaved ? "Remove" : "Save"}
-      </button>
-    </div>
+        <Button
+          variant="contained"
+          sx={{ mt: 2 }}
+          onClick={() =>
+            isSaved
+              ? dispatch(removeItem(id))
+              : dispatch(addItem({ foodId: id, label: id }))
+          }
+        >
+          {isSaved ? "Remove" : "Save"}
+        </Button>
+      </Paper>
+    </Container>
   );
 }
-
-export default DetailPage;

@@ -1,23 +1,41 @@
-import SearchBar from "../components/SearchBar";
+import { useState } from "react";
+import { Container, TextField, Button } from "@mui/material";
 import FoodList from "../components/FoodList";
-import useFoodSearch from "../hooks/useFoodSearch";
-import ErrorMessage from "../components/ErrorMessage";
 
-function HomePage() {
-  const { results, loading, error, searchFood } = useFoodSearch();
+export default function HomePage() {
+  const [query, setQuery] = useState("");
+  const [foods, setFoods] = useState([]);
+
+  const searchFood = async () => {
+    const res = await fetch(
+      `https://api.edamam.com/api/food-database/v2/parser?ingr=${query}`
+    );
+    const data = await res.json();
+
+    setFoods(
+      data.hints.map((item) => ({
+        foodId: item.food.foodId,
+        label: item.food.label,
+        image: item.food.image,
+        calories: item.food.nutrients.ENERC_KCAL,
+      }))
+    );
+  };
 
   return (
-    <div>
-      <SearchBar onSearch={searchFood} />
+    <Container sx={{ mt: 2 }}>
+      <TextField
+        fullWidth
+        label="Search Food"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
 
-      {error && <ErrorMessage message={error} />}
-      {loading && <p>Loading...</p>}
+      <Button sx={{ mt: 2 }} variant="contained" onClick={searchFood}>
+        Search
+      </Button>
 
-      {!loading && results.length === 0 && <p>Search food above</p>}
-
-      <FoodList products={results} />
-    </div>
+      <FoodList foods={foods} />
+    </Container>
   );
 }
-
-export default HomePage;
